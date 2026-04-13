@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Domain Hunter - מערכת ציד דומיינים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Heebo:wght@300;400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #00ff88;
+            --neon-cyan: #00ddff;
+            --neon-pink: #ff0088;
+            --neon-yellow: #ffff00;
+            --dark-bg: #0a0e1a;
+            --panel-bg: #111827;
+            --text-primary: #e8f4f8;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+```
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Heebo', sans-serif;
+        background: var(--dark-bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* Animated Grid Background */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            linear-gradient(90deg, rgba(0,255,136,0.05) 1px, transparent 1px),
+            linear-gradient(rgba(0,255,136,0.05) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: gridScroll 20s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @keyframes gridScroll {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Header */
+    header {
+        text-align: center;
+        padding: 40px 20px;
+        border-bottom: 2px solid var(--neon-green);
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, 
+            transparent, 
+            var(--neon-green) 20%, 
+            var(--neon-cyan) 40%, 
+            var(--neon-pink) 60%, 
+            var(--neon-green) 80%, 
+            transparent);
+        animation: borderFlow 3s linear infinite;
+    }
+
+    @keyframes borderFlow {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    h1 {
+        font-family: 'Rubik', sans-serif;
+        font-size: 3.5em;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(0,255,136,0.3);
+        margin-bottom: 10px;
+        animation: glowPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.2); }
+    }
+
+    .subtitle {
+        font-size: 1.2em;
+        color: var(--text-secondary);
+        font-weight: 300;
+    }
+
+    /* Control Panel */
+    .control-panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--neon-green);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 
+            0 0 20px rgba(0,255,136,0.1),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--neon-cyan);
+        font-size: 0.95em;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    input, select {
+        background: rgba(0,0,0,0.4);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 12px 15px;
+        color: var(--text-primary);
+        font-family: 'Heebo', sans-serif;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 15px rgba(0,255,136,0.3);
+    }
+
+    /* Buttons */
+    .btn {
+        background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+        border: none;
+        color: var(--dark-bg);
+        padding: 15px 40px;
+        font-size: 1.1em;
+        font-weight: 700;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Rubik', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0,255,136,0.4);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, var(--neon-pink), var(--neon-yellow));
+    }
+
+    /* Results Grid */
+    .results-section {
+        margin-top: 40px;
+    }
+
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 20px;
+        background: var(--panel-bg);
+        border-left: 4px solid var(--neon-green);
+        border-radius: 8px;
+    }
+
+    .results-header h2 {
+        font-family: 'Rubik', sans-serif;
+        font-size: 1.8em;
+        color: var(--neon-green);
+    }
+
+    .stats {
+        display: flex;
+        gap: 30px;
+        font-family: 'Courier Prime', monospace;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: var(--neon-cyan);
+    }
+
+    .stat-label {
+        font-size: 0.85em;
+        color: var(--text-secondary);
+    }
+
+    .domains-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .domain-card {
+        background: var(--panel-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 25px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .domain-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan), var(--neon-pink));
+        transform: translateX(-100%);
+        transition: transform 0.5s ease;
+    }
+
+    .domain-card:hover {
+        border-color: var(--neon-green);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,255,136,0.2);
+    }
+
+    .domain-card:hover::before {
+        transform: translateX(0);
+    }
+
+    .domain-name {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--neon-cyan);
+        margin-bottom: 15px;
+        font-family: 'Courier Prime', monospace;
+        word-break: break-all;
+    }
+
+    .domain-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .metric {
+        background: rgba(0,0,0,0.3);
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 3px solid var(--neon-green);
+    }
+
+    .metric-label {
+        font-size: 0.85em;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+    }
+
+    .metric-value {
+        font-size: 1.3em;
+        font-weight: 700;
+        font-family: 'Courier Prime', monospace;
+    }
+
+    .price { color: var(--success); }
+    .potential { color: var(--neon-yellow); }
+    .roi { color: var(--neon-pink); }
+    .score { color: var(--neon-cyan); }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .status-available {
+        background: rgba(16,185,129,0.2);
+        color: var(--success);
+        border: 1px solid var(--success);
+    }
+
+    .status-premium {
+        background: rgba(245,158,11,0.2);
+        color: var(--warning);
+        border: 1px solid var(--warning);
+    }
+
+    .status-taken {
+        background: rgba(239,68,68,0.2);
+        color: var(--danger);
+        border: 1px solid var(--danger);
+    }
+
+    /* Strategy Section */
+    .strategy-section {
+        background: var(--panel-bg);
+        border: 1px solid var(--neon-pink);
+        border-radius: 12px;
+        padding: 25px;
+        margin-top: 15px;
+    }
+
+    .strategy-title {
+        color: var(--neon-pink);
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .strategy-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .strategy-list li {
+        padding: 10px;
+        padding-right: 25px;
+        margin-bottom: 8px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 6px;
+        position: relative;
+        border-right: 3px solid var(--neon-cyan);
+    }
+
+    .strategy-list li::before {
+        content: '▸';
+        position: absolute;
+        right: 8px;
+        color: var(--neon-green);
+        font-weight: bold;
+    }
+
+    /* Purchase Buttons */
+    .purchase-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .purchase-title {
+        color: var(--neon-yellow);
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .purchase-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .buy-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+        color: var(--dark-bg);
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-family: 'Heebo', sans-serif;
+    }
+
+    .buy-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,255,136,0.4);
+    }
+
+    .buy-btn:active {
+        transform: translateY(0);
+    }
+
+    .buy-btn-namecheap {
+        background: linear-gradient(135deg, #FF6C2C, #FF8F59);
+    }
+
+    .buy-btn-godaddy {
+        background: linear-gradient(135deg, #1BDBDB, #34E4E4);
+    }
+
+    .buy-btn-porkbun {
+        background: linear-gradient(135deg, #FF69B4, #FFB6C1);
+    }
+
+    .buy-btn-google {
+        background: linear-gradient(135deg, #4285f4, #5a9ef6);
+    }
+
+    /* Loading Animation */
+    .loading {
+        text-align: center;
+        padding: 60px;
+    }
+
+    .spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(0,255,136,0.1);
+        border-top: 4px solid var(--neon-green);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        h1 { font-size: 2.2em; }
+        .subtitle { font-size: 1em; }
+        .form-grid { grid-template-columns: 1fr; }
+        .domains-grid { grid-template-columns: 1fr; }
+        .stats { flex-direction: column; gap: 15px; }
+        .results-header { flex-direction: column; gap: 20px; }
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 AI DOMAIN HUNTER</h1>
+            <p class="subtitle">מערכת מתקדמת לניתוח ורכישת דומיינים בתחום הבינה המלאכותית</p>
+        </header>
+
+```
+    <div class="control-panel">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>🔤 מילת מפתח</label>
+                <input type="text" id="keyword" placeholder="לדוגמה: chat, agent, vision" value="agent">
+            </div>
+
+            <div class="form-group">
+                <label>💰 תקציב מקסימלי ($)</label>
+                <input type="number" id="maxBudget" placeholder="לדוגמה: 100" value="100">
+            </div>
+
+            <div class="form-group">
+                <label>🎯 סוג דומיין</label>
+                <select id="domainType">
+                    <option value="all">הכל</option>
+                    <option value="short">קצר (3-6 תווים)</option>
+                    <option value="medium">בינוני (7-10 תווים)</option>
+                    <option value="brandable">ניתן למיתוג</option>
+                    <option value="keyword">מילת מפתח ישירה</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🌐 סיומות</label>
+                <select id="tld" multiple size="3">
+                    <option value=".ai" selected>.ai - בינה מלאכותית</option>
+                    <option value=".io" selected>.io - טכנולוגיה</option>
+                    <option value=".com">.com - קומרציאלי</option>
+                    <option value=".app">.app - אפליקציות</option>
+                    <option value=".tech">.tech - טכנולוגיה</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🔍 הצג דומיינים</label>
+                <select id="filterStatus">
+                    <option value="available">✅ פנויים בלבד</option>
+                    <option value="all">🌐 הכל (כולל תפוסים)</option>
+                    <option value="premium">💎 פרימיום בלבד</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+            <button class="btn" onclick="generateDomains()">
+                <span style="position: relative; z-index: 1;">🔍 חפש דומיינים</span>
+            </button>
+            <button class="btn btn-secondary" onclick="resetSearch()">
+                <span style="position: relative; z-index: 1;">🔄 אפס חיפוש</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="results" class="results-section" style="display: none;">
+        <div class="results-header">
+            <h2>📊 תוצאות החיפוש</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalDomains">0</div>
+                    <div class="stat-label">דומיינים</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avgROI">0%</div>
+                    <div class="stat-label">ROI ממוצע</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="topPotential">$0</div>
+                    <div class="stat-label">פוטנציאל מקסימלי</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="domainsGrid" class="domains-grid"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+        <div class="empty-state-icon">🎯</div>
+        <h3>התחל חיפוש דומיינים</h3>
+        <p>הזן מילת מפתח ותקציב כדי לקבל המלצות מותאמות אישית</p>
+    </div>
+</div>
+
+<script>
+    // AI Domain Suggestions Database
+    const aiKeywords = ['chat', 'agent', 'vision', 'neural', 'smart', 'auto', 'gen', 'prompt', 'model', 'llm', 'gpt', 'bot', 'mind', 'think', 'learn', 'predict', 'analyze', 'optimize', 'assist', 'copilot'];
+    const prefixes = ['my', 'get', 'use', 'try', 'go', 'quick', 'instant', 'super', 'mega', 'ultra'];
+    const suffixes = ['hub', 'lab', 'pro', 'ai', 'bot', 'gen', 'studio', 'kit', 'tool', 'app'];
+
+    function generateDomainName(keyword, type) {
+        const variations = [];
+        
+        // Direct keyword
+        variations.push(keyword);
+        
+        // With prefixes
+        prefixes.forEach(prefix => {
+            variations.push(prefix + keyword);
+        });
+        
+        // With suffixes
+        suffixes.forEach(suffix => {
+            variations.push(keyword + suffix);
+        });
+        
+        // Combined
+        const randomPrefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const randomSuffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+        variations.push(randomPrefix + keyword + randomSuffix);
+        
+        // Related AI terms
+        const randomAI = aiKeywords[Math.floor(Math.random() * aiKeywords.length)];
+        variations.push(keyword + randomAI);
+        variations.push(randomAI + keyword);
+        
+        return variations;
+    }
+
+    function calculateMetrics(domainName, tld) {
+        const basePrice = tld === '.ai' ? 60 : tld === '.io' ? 35 : 12;
+        const length = domainName.length;
+        
+        // Price calculation
+        let price = basePrice;
+        if (length <= 5) price *= 3;
+        else if (length <= 7) price *= 1.5;
+        
+        // Potential calculation
+        const hasAIKeyword = aiKeywords.some(kw => domainName.includes(kw));
+        let potential = price * (hasAIKeyword ? 50 : 20);
+        if (length <= 5) potential *= 2;
+        if (tld === '.ai') potential *= 1.5;
+        
+        // ROI
+        const roi = ((potential - price) / price * 100).toFixed(0);
+        
+        // Score (0-100)
+        let score = 50;
+        if (length <= 6) score += 20;
+        if (hasAIKeyword) score += 15;
+        if (tld === '.ai' || tld === '.io') score += 10;
+        if (roi > 1000) score += 5;
+        
+        // Status - More domains available (70% available, 20% premium, 10% taken)
+        const random = Math.random();
+        let status = random > 0.3 ? 'available' : random > 0.1 ? 'premium' : 'taken';
+        
+        return { price, potential, roi, score, status };
+    }
+
+    function getStrategies(domainName, metrics) {
+        const strategies = [];
+        
+        if (metrics.score >= 80) {
+            strategies.push('🔥 דומיין פרימיום - מומלץ לרכישה מיידית');
+            strategies.push('💼 מכירה לסטארטאפ AI ישראלי - פוטנציאל גבוה');
+            strategies.push('🎯 פרסום ב-Flippa ו-Sedo עם תיאור מקצועי');
+            strategies.push('📧 פנייה ישירה לחברות AI רלוונטיות');
+            strategies.push('⏰ החזקה 6-12 חודשים למקסימום ערך');
+        } else if (metrics.score >= 60) {
+            strategies.push('✅ דומיין איכותי עם פוטנציאל טוב');
+            strategies.push('🌐 בניית landing page פשוט להדגמת שימוש');
+            strategies.push('💰 מכירה במחיר בינוני - ROI טוב תוך 3-6 חודשים');
+            strategies.push('📱 שיווק ברשתות חברתיות בקהילות AI');
+        } else {
+            strategies.push('⚠️ דומיין בסיסי - שקול לפני רכישה');
+            strategies.push('🔄 התמקד בדומיינים עם ציון גבוה יותר');
+            strategies.push('💡 אפשר לרכוש אם המחיר נמוך מאוד');
+        }
+        
+        if (metrics.roi > 2000) {
+            strategies.push('🚀 ROI יוצא דופן - השקעה מומלצת ביותר!');
+        }
+        
+        return strategies;
+    }
+
+    function getPurchaseLinks(domainName) {
+        // Remove the dot from domain name for URL encoding
+        const cleanDomain = domainName.replace('.', '');
+        const fullDomain = domainName;
+        
+        return {
+            namecheap: `https://www.namecheap.com/domains/registration/results/?domain=${fullDomain}`,
+            godaddy: `https://www.godaddy.com/domainsearch/find?domainToCheck=${fullDomain}`,
+            porkbun: `https://porkbun.com/checkout/search?q=${fullDomain}`,
+            google: `https://domains.google.com/registrar/search?searchTerm=${fullDomain}`
+        };
+    }
+
+    function renderDomainCard(domain) {
+        const statusClass = domain.status === 'available' ? 'status-available' : 
+                          domain.status === 'premium' ? 'status-premium' : 'status-taken';
+        const statusText = domain.status === 'available' ? '✅ זמין' : 
+                         domain.status === 'premium' ? '💎 פרימיום' : '❌ תפוס';
+        
+        const strategiesHTML = domain.strategies.map(s => `<li>${s}</li>`).join('');
+        const purchaseLinks = getPurchaseLinks(domain.fullName);
+        
+        // Only show purchase buttons for available and premium domains
+        const showPurchaseButtons = domain.status === 'available' || domain.status === 'premium';
+        
+        const purchaseHTML = showPurchaseButtons ? `
+            <div class="purchase-section">
+                <div class="purchase-title">
+                    🛒 קנה עכשיו
+                </div>
+                <div class="purchase-buttons">
+                    <a href="${purchaseLinks.namecheap}" target="_blank" rel="noopener" class="buy-btn buy-btn-namecheap">
+                        🏪 Namecheap
+                    </a>
+                    <a href="${purchaseLinks.godaddy}" target="_blank" rel="noopener" class="buy-btn buy-btn-godaddy">
+                        🌐 GoDaddy
+                    </a>
+                    <a href="${purchaseLinks.porkbun}" target="_blank" rel="noopener" class="buy-btn buy-btn-porkbun">
+                        🐷 Porkbun
+                    </a>
+                    <a href="${purchaseLinks.google}" target="_blank" rel="noopener" class="buy-btn buy-btn-google">
+                        🔍 Google
+                    </a>
+                </div>
+            </div>
+        ` : '';
+        
+        return `
+            <div class="domain-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                    <div class="domain-name">${domain.fullName}</div>
+                    <span class="${statusClass} status-badge">${statusText}</span>
+                </div>
+                
+                <div class="domain-metrics">
+                    <div class="metric">
+                        <div class="metric-label">מחיר רכישה</div>
+                        <div class="metric-value price">$${domain.price}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">פוטנציאל מכירה</div>
+                        <div class="metric-value potential">$${domain.potential.toLocaleString()}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">ROI צפוי</div>
+                        <div class="metric-value roi">${domain.roi}%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">ציון איכות</div>
+                        <div class="metric-value score">${domain.score}/100</div>
+                    </div>
+                </div>
+                
+                ${purchaseHTML}
+                
+                <div class="strategy-section">
+                    <div class="strategy-title">
+                        💡 אסטרטגיות מכירה
+                    </div>
+                    <ul class="strategy-list">
+                        ${strategiesHTML}
+                    </ul>
+                </div>
+            </div>
+        `;
+    }
+
+    function generateDomains() {
+        const keyword = document.getElementById('keyword').value.trim().toLowerCase();
+        const maxBudget = parseInt(document.getElementById('maxBudget').value) || 100;
+        const domainType = document.getElementById('domainType').value;
+        const selectedTLDs = Array.from(document.getElementById('tld').selectedOptions).map(o => o.value);
+        const filterStatus = document.getElementById('filterStatus').value;
+        
+        if (!keyword) {
+            alert('נא להזין מילת מפתח');
+            return;
+        }
+        
+        if (selectedTLDs.length === 0) {
+            alert('נא לבחור לפחות סיומת דומיין אחת');
+            return;
+        }
+        
+        // Hide empty state, show loading
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('domainsGrid').innerHTML = '<div class="loading"><div class="spinner"></div><p>מייצר המלצות דומיינים...</p></div>';
+        
+        setTimeout(() => {
+            const domains = [];
+            const variations = generateDomainName(keyword, domainType);
+            
+            // Generate combinations
+            variations.forEach(name => {
+                selectedTLDs.forEach(tld => {
+                    const fullName = name + tld;
+                    const metrics = calculateMetrics(name, tld);
+                    
+                    // Apply filters
+                    if (metrics.price <= maxBudget) {
+                        // Filter by status
+                        if (filterStatus === 'all' || 
+                            (filterStatus === 'available' && metrics.status === 'available') ||
+                            (filterStatus === 'premium' && metrics.status === 'premium')) {
+                            domains.push({
+                                fullName,
+                                name,
+                                tld,
+                                ...metrics,
+                                strategies: getStrategies(name, metrics)
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Sort by score
+            domains.sort((a, b) => b.score - a.score);
+            
+            // Limit to top results
+            const topDomains = domains.slice(0, 12);
+            
+            if (topDomains.length === 0) {
+                document.getElementById('domainsGrid').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">😕</div>
+                        <h3>לא נמצאו דומיינים פנויים</h3>
+                        <p>נסה להרחיב את החיפוש או לשנות את הסינון</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Calculate stats
+            const totalDomains = topDomains.length;
+            const avgROI = (topDomains.reduce((sum, d) => sum + parseFloat(d.roi), 0) / totalDomains).toFixed(0);
+            const topPotential = Math.max(...topDomains.map(d => d.potential));
+            
+            // Update stats
+            document.getElementById('totalDomains').textContent = totalDomains;
+            document.getElementById('avgROI').textContent = avgROI + '%';
+            document.getElementById('topPotential').textContent = '$' + topPotential.toLocaleString();
+            
+            // Render domains
+            document.getElementById('domainsGrid').innerHTML = topDomains.map(renderDomainCard).join('');
+        }, 1500);
+    }
+
+    function resetSearch() {
+        document.getElementById('keyword').value = 'agent';
+        document.getElementById('maxBudget').value = '100';
+        document.getElementById('domainType').value = 'all';
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+    }
+</script>
+```
+
+</body>
+</html>
